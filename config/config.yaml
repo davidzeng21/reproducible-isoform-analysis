@@ -1,0 +1,26 @@
+project: reproducible-isoform-analysis
+
+samples: config/samples.tsv
+
+reference:
+  transcriptome: data/reference/transcripts.fa
+  tx2gene: data/reference/tx2gene.tsv
+
+reads:
+  r1: data/fastq/{sample}_R1.fastq
+  r2: data/fastq/{sample}_R2.fastq
+
+results:
+  root: results
+
+salmon:
+  libtype: A
+  validate_mappings: true
+  seq_bias: true
+  gc_bias: true
+
+resources:
+  fastqc_threads: 1
+  salmon_index_threads: 2
+  salmon_quant_threads: 2
+  salmon_quant_mem_mb: 2048

@@ -1,0 +1,7 @@
+sample_id	condition	cohort	PC1	PC2	PC1_variance_fraction	PC2_variance_fraction
+A_control	control	cohort_A	-0.487860	0.004127	0.820326	0.178025
+A_treated	treated	cohort_A	0.480950	-0.034655	0.820326	0.178025
+B_control	control	cohort_B	-0.558826	-0.228977	0.820326	0.178025
+B_treated	treated	cohort_B	0.413399	-0.306978	0.820326	0.178025
+C_control	control	cohort_C	-0.405057	0.309758	0.820326	0.178025
+C_treated	treated	cohort_C	0.557393	0.256725	0.820326	0.178025

@@ -1,0 +1,9 @@
+gene_id	transcript_id	mean_prop_control	mean_prop_treated	delta_transcript_proportion	mean_gene_count_control	mean_gene_count_treated	interpretation
+GENE1	GENE1_T1	0.799967	0.300096	-0.499871	1000.000000	1000.000000	large proportion shift
+GENE1	GENE1_T2	0.200033	0.699904	0.499871	1000.000000	1000.000000	large proportion shift
+GENE2	GENE2_T1	0.599878	0.600030	0.000151	711.666667	1423.333333	stable proportion
+GENE2	GENE2_T2	0.400122	0.399970	-0.000151	711.666667	1423.333333	stable proportion
+GENE3	GENE3_T1	0.550631	0.549318	-0.001313	508.333333	508.333333	stable proportion
+GENE3	GENE3_T2	0.449369	0.450682	0.001313	508.333333	508.333333	stable proportion
+GENE4	GENE4_T1	0.400285	0.429786	0.029502	457.333333	457.333333	stable proportion
+GENE4	GENE4_T2	0.599715	0.570214	-0.029502	457.333333	457.333333	stable proportion

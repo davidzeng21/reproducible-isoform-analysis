@@ -1,0 +1,190 @@
+from pathlib import Path
+
+configfile: "config/config.yaml"
+
+
+def read_sample_ids(path):
+    with open(path, encoding="utf-8") as handle:
+        header = handle.readline().rstrip("\n").split("\t")
+        sample_index = header.index("sample_id")
+        return [
+            line.rstrip("\n").split("\t")[sample_index]
+            for line in handle
+            if line.strip()
+        ]
+
+
+SAMPLES = read_sample_ids(config["samples"])
+RESULTS = config["results"]["root"]
+
+
+rule all:
+    input:
+        expand(f"{RESULTS}/fastqc/{{sample}}_R1_fastqc.html", sample=SAMPLES),
+        expand(f"{RESULTS}/fastqc/{{sample}}_R2_fastqc.html", sample=SAMPLES),
+        expand(f"{RESULTS}/salmon/{{sample}}/quant.sf", sample=SAMPLES),
+        f"{RESULTS}/multiqc/multiqc_report.html",
+        f"{RESULTS}/matrices/transcript_counts.tsv",
+        f"{RESULTS}/matrices/transcript_tpm.tsv",
+
+
+rule generate_toy_fastq:
+    input:
+        samples=config["samples"],
+        reference=config["reference"]["transcriptome"],
+    output:
+        r1=config["reads"]["r1"],
+        r2=config["reads"]["r2"],
+    log:
+        "logs/toy_fastq/{sample}.log",
+    conda:
+        "envs/python.yaml"
+    shell:
+        """
+        mkdir -p $(dirname {output.r1}) $(dirname {log})
+        python workflow/scripts/generate_toy_fastq.py \
+          --sample {wildcards.sample} \
+          --samples {input.samples} \
+          --reference {input.reference} \
+          --r1 {output.r1} \
+          --r2 {output.r2} \
+          > {log} 2>&1
+        """
+
+
+rule salmon_index:
+    input:
+        transcriptome=config["reference"]["transcriptome"],
+    output:
+        directory(f"{RESULTS}/salmon_index"),
+    threads:
+        config["resources"]["salmon_index_threads"]
+    log:
+        "logs/salmon/index.log",
+    conda:
+        "envs/salmon.yaml"
+    shell:
+        """
+        mkdir -p $(dirname {log})
+        salmon index \
+          --transcripts {input.transcriptome} \
+          --index {output} \
+          --threads {threads} \
+          > {log} 2>&1
+        """
+
+
+rule fastqc:
+    input:
+        r1=config["reads"]["r1"],
+        r2=config["reads"]["r2"],
+    output:
+        r1_html=f"{RESULTS}/fastqc/{{sample}}_R1_fastqc.html",
+        r1_zip=f"{RESULTS}/fastqc/{{sample}}_R1_fastqc.zip",
+        r2_html=f"{RESULTS}/fastqc/{{sample}}_R2_fastqc.html",
+        r2_zip=f"{RESULTS}/fastqc/{{sample}}_R2_fastqc.zip",
+    threads:
+        config["resources"]["fastqc_threads"]
+    log:
+        "logs/fastqc/{sample}.log",
+    params:
+        outdir=lambda wildcards, output: str(Path(output.r1_html).parent),
+    conda:
+        "envs/qc.yaml"
+    shell:
+        """
+        mkdir -p {params.outdir} $(dirname {log})
+        fastqc \
+          --threads {threads} \
+          --outdir {params.outdir} \
+          {input.r1} {input.r2} \
+          > {log} 2>&1
+        """
+
+
+rule salmon_quant:
+    input:
+        index=rules.salmon_index.output,
+        r1=config["reads"]["r1"],
+        r2=config["reads"]["r2"],
+    output:
+        quant=f"{RESULTS}/salmon/{{sample}}/quant.sf",
+    threads:
+        config["resources"]["salmon_quant_threads"]
+    resources:
+        mem_mb=config["resources"]["salmon_quant_mem_mb"]
+    params:
+        outdir=lambda wildcards: f"{RESULTS}/salmon/{wildcards.sample}",
+        libtype=config["salmon"]["libtype"],
+        validate="--validateMappings" if config["salmon"]["validate_mappings"] else "",
+        seq_bias="--seqBias" if config["salmon"]["seq_bias"] else "",
+        gc_bias="--gcBias" if config["salmon"]["gc_bias"] else "",
+    log:
+        "logs/salmon/{sample}.log",
+    conda:
+        "envs/salmon.yaml"
+    shell:
+        """
+        mkdir -p {params.outdir} $(dirname {log})
+        salmon quant \
+          --index {input.index} \
+          --libType {params.libtype} \
+          --mates1 {input.r1} \
+          --mates2 {input.r2} \
+          --threads {threads} \
+          {params.validate} {params.seq_bias} {params.gc_bias} \
+          --output {params.outdir} \
+          > {log} 2>&1
+        """
+
+
+rule build_transcript_matrices:
+    input:
+        quants=expand(f"{RESULTS}/salmon/{{sample}}/quant.sf", sample=SAMPLES),
+        samples=config["samples"],
+    output:
+        counts=f"{RESULTS}/matrices/transcript_counts.tsv",
+        tpm=f"{RESULTS}/matrices/transcript_tpm.tsv",
+    log:
+        "logs/matrices/build.log",
+    params:
+        outdir=lambda wildcards, output: str(Path(output.counts).parent),
+        salmon_root=lambda wildcards, input: str(Path(input.quants[0]).parents[1]),
+    conda:
+        "envs/python.yaml"
+    shell:
+        """
+        mkdir -p {params.outdir} $(dirname {log})
+        python workflow/scripts/build_salmon_matrices.py \
+          --samples {input.samples} \
+          --salmon-root {params.salmon_root} \
+          --counts {output.counts} \
+          --tpm {output.tpm} \
+          > {log} 2>&1
+        """
+
+
+rule multiqc:
+    input:
+        fastqc=expand(f"{RESULTS}/fastqc/{{sample}}_R1_fastqc.zip", sample=SAMPLES)
+        + expand(f"{RESULTS}/fastqc/{{sample}}_R2_fastqc.zip", sample=SAMPLES),
+        salmon=expand(f"{RESULTS}/salmon/{{sample}}/quant.sf", sample=SAMPLES),
+    output:
+        report=f"{RESULTS}/multiqc/multiqc_report.html",
+    log:
+        "logs/multiqc/multiqc.log",
+    params:
+        outdir=lambda wildcards, output: str(Path(output.report).parent),
+        fastqc_dir=lambda wildcards, input: str(Path(input.fastqc[0]).parent),
+        salmon_dir=lambda wildcards, input: str(Path(input.salmon[0]).parents[1]),
+    conda:
+        "envs/qc.yaml"
+    shell:
+        """
+        mkdir -p {params.outdir} $(dirname {log})
+        multiqc \
+          --force \
+          --outdir {params.outdir} \
+          {params.fastqc_dir} {params.salmon_dir} \
+          > {log} 2>&1
+        """

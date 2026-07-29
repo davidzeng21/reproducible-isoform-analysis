@@ -1,0 +1,48 @@
+# Operating system and editors
+.DS_Store
+.idea/
+.vscode/
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+.uv-cache/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Snakemake and Conda
+.snakemake/
+.conda/
+
+# Logs and generated workflow outputs
+logs/
+results/fastqc/
+results/salmon/
+results/salmon_index/
+results/multiqc/
+results/matrices/
+results/dtu/
+results/figures/
+results/workflow_dag.dot
+results/workflow_dag.svg
+
+# Generated toy FASTQ files
+data/fastq/
+
+# Local/controlled data and local configuration
+data/private/
+data/raw/
+config/config.local.yaml
+config/samples.local.tsv
+local-notes/
+
+# Keep selected portable demonstration evidence
+!results/portable_demo/
+!results/portable_demo/**

@@ -1,0 +1,11 @@
+name: isoform-dtu
+channels:
+  - conda-forge
+  - bioconda
+channel_priority: strict
+dependencies:
+  - r-base>=4.3,<4.6
+  - bioconductor-tximport>=1.30
+  - bioconductor-drimseq>=1.30
+  - bioconductor-stager>=1.24
+  - r-ggplot2>=3.5

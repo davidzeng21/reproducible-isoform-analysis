@@ -1,0 +1,6 @@
+name: isoform-rule-python
+channels:
+  - conda-forge
+channel_priority: strict
+dependencies:
+  - python>=3.10

@@ -1,0 +1,4 @@
+held_out_cohort	train_samples	test_samples	preprocessing	baseline	comparison	primary_metrics
+cohort_A	B_control,B_treated,C_control,C_treated	A_control,A_treated	fit inside training fold only	elastic-net logistic regression	small MLP only if justified	PR-AUC; calibration; MCC
+cohort_B	A_control,A_treated,C_control,C_treated	B_control,B_treated	fit inside training fold only	elastic-net logistic regression	small MLP only if justified	PR-AUC; calibration; MCC
+cohort_C	A_control,A_treated,B_control,B_treated	C_control,C_treated	fit inside training fold only	elastic-net logistic regression	small MLP only if justified	PR-AUC; calibration; MCC

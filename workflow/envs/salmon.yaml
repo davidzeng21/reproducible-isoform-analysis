@@ -1,0 +1,7 @@
+name: isoform-salmon
+channels:
+  - conda-forge
+  - bioconda
+channel_priority: strict
+dependencies:
+  - salmon>=1.10,<2

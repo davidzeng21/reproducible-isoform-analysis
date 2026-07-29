@@ -1,0 +1,31 @@
+[project]
+name = "reproducible-isoform-analysis"
+version = "0.1.0"
+description = "A reproducible teaching workflow for isoform quantification, DTU, and cross-cohort study design."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+  { name = "Jialin Zeng" },
+]
+keywords = [
+  "bioinformatics",
+  "differential-transcript-usage",
+  "isoform",
+  "salmon",
+  "snakemake",
+  "transcriptomics",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = []
+
+[tool.uv]
+package = false
+required-version = ">=0.10,<0.12"

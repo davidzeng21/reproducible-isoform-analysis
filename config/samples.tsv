@@ -1,0 +1,7 @@
+sample_id	condition	cohort	replicate
+A_control	control	cohort_A	1
+A_treated	treated	cohort_A	1
+B_control	control	cohort_B	2
+B_treated	treated	cohort_B	2
+C_control	control	cohort_C	3
+C_treated	treated	cohort_C	3
